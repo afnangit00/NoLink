@@ -639,7 +639,6 @@ export function DashboardClient({
                 <LinkManager
                   profileId={profile?.id ?? null}
                   initialLinks={initialLinks}
-                  plan={plan}
                 />
               </section>
             </div>
