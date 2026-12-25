@@ -144,7 +144,7 @@ export function ProfileForm({ profile, links }: ProfileViewProps) {
       {/* Footer Badge */}
       <footer className="mt-14 text-center">
         <a
-          href={`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'linkfile.com'}`}
+          href={`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'localhost:3000'}`}
           className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-black/8 px-4 py-1.5 text-xs font-semibold text-neutral-600 hover:text-violet-700 shadow-2xs transition"
         >
           {/* <Sparkles className="w-3.5 h-3.5 text-violet-600" /> */}

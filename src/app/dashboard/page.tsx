@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
-import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
 import type { Profile, ProfileLink } from '@/types/database';
+import type { PlanTier } from '@/lib/plans';
 
 async function DashboardContent() {
-  await connection();
   const supabase = await createClient();
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -16,12 +16,28 @@ async function DashboardContent() {
     redirect('/login');
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single<Profile>();
+  // 1. Fetch profile & subscription in parallel
+  const [{ data: profile }, { data: subscription }] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle<Profile>(),
+    supabase
+      .from('subscriptions')
+      .select('plan, status')
+      .eq('user_id', user.id)
+      .maybeSingle<{ plan: string; status: string }>(),
+  ]);
 
+  // 2. Safely determine current plan (defaults to 'free')
+  const currentPlan: PlanTier =
+    subscription?.status === 'active' &&
+    (subscription.plan === 'pro' || subscription.plan === 'dfy')
+      ? subscription.plan
+      : 'free';
+
+  // 3. Fetch links if profile exists
   let links: ProfileLink[] = [];
   if (profile) {
     const { data: userLinks } = await supabase
@@ -34,12 +50,14 @@ async function DashboardContent() {
     links = userLinks ?? [];
   }
 
+  // 4. Pass plan prop to DashboardClient
   return (
     <DashboardClient
-      userId={user.id}
-      userEmail={user.email}
-      initialProfile={profile ?? null}
-      initialLinks={links}
+     userId={user.id}
+     userEmail={user.email}
+     plan={currentPlan} // 'free' | 'pro' | 'dfy'
+     initialProfile={profile ?? null}
+     initialLinks={links}
     />
   );
 }
@@ -48,8 +66,8 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f5f5f3] flex items-center justify-center">
-          <div className="w-8 h-8 rounded-full border-2 border-neutral-300 border-t-neutral-900 animate-spin" />
+        <div className="min-h-screen flex items-center justify-center bg-violet-50/60 text-sm font-medium text-violet-700">
+          Loading workspace...
         </div>
       }
     >
