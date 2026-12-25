@@ -1,27 +1,30 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from 'next/headers'
+import { cookies } from "next/headers";
 
 export async function createClient() {
-        const cookieStore = await cookies();
+  const cookieStore = await cookies();
 
-        return createServerClient (
-                process.env.NEXT_PUBLIC_SUPABASE_URL!,
-                process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-                {
-                        cookies: {
-                                getAll() {
-                                        return cookieStore.getAll();
-                                },
-                                setAll(cookiesToSet) {
-                                        try {
-                                                cookiesToSet.forEach(({ name, value, options }) =>  cookieStore.set(name, value, options)
-                                        );
-                                        } catch (error) {
-                                                //server component il nillum vilikkumopl cookies set cheyan kayyiyilla . 
-                                                // middlevasre cookies update cheydoolum . so its that is very mersy cally. 
-                                        }
-                                },
-                        },
-                }
-        );
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, options);
+            });
+          } catch {
+            // Cookie writes may be unavailable in Server Components.
+            // Handle session refresh through your existing middleware
+            // or proxy if your application uses one.
+          }
+        },
+      },
+    },
+  );
 }

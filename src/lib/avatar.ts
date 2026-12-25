@@ -38,6 +38,28 @@ function extractHandle(rawUrl: string, domains: string[]): string | null {
   }
 }
 
+function extractUsername(rawUrl: string, domains: string[]): string | null {
+  try {
+    const withProtocol = rawUrl.trim().startsWith('http')
+      ? rawUrl.trim()
+      : `https://${rawUrl.trim()}`;
+    const url = new URL(withProtocol);
+    const host = url.hostname.replace(/^www\./, '').toLowerCase();
+    if (!domains.some((d) => host.includes(d))) return null;
+
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (!parts.length) return null;
+
+    const blocked = new Set(['p', 'reel', 'reels', 'stories', 'share', 'sharer.php', 'profile.php']);
+    const candidate = parts[0].replace(/^@/, '');
+    if (blocked.has(candidate.toLowerCase())) return null;
+
+    return candidate;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Auto-avatar priority from active links:
  * 1. Instagram (/api/avatar proxy)

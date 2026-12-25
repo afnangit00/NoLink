@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, MotionConfig } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 import {
   HiArrowLeft,
   HiArrowRight,
@@ -89,10 +89,7 @@ export default function LoginClient({
       return;
     }
 
-    if (
-      mode === "signup" &&
-      cleanHandle.length > 30
-    ) {
+    if (mode === "signup" && cleanHandle.length > 30) {
       setError("Your username cannot exceed 30 characters.");
       return;
     }
@@ -499,7 +496,7 @@ export default function LoginClient({
               </div>
 
               {/* Preview card */}
-              <div className="relative z-10 my-12 rounded-[26px] border border-white/10 bg-white/4 p-5 shadow-2xl backdrop-blur-xl">
+              <div className="relative z-10 my-12 rounded-[26px] border border-white/10 bg-white/4.5 p-5 shadow-2xl backdrop-blur-xl">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-white/40">
                     linkfile.app/{cleanHandle || "yourname"}
@@ -570,7 +567,7 @@ export default function LoginClient({
           </div>
 
           <p className="mt-7 text-center text-xs text-white/25">
-            © {new Date().getFullYear()} LinkFile. All rights reserved.
+            © 2026 LinkFile. All rights reserved.
           </p>
         </div>
       </main>

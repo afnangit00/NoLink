@@ -116,7 +116,7 @@ export default function FooterSection() {
         </div>
 
         <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/8 pt-7 text-xs text-white/30 sm:flex-row">
-          <p>© {new Date().getFullYear()} LinkFile. All rights reserved.</p>
+          <p>© 2027 LinkFile. All rights reserved.</p>
           <p>Built for your digital identity.</p>
         </div>
       </div>
